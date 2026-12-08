@@ -1,0 +1,26 @@
+services:
+  metrics:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      CREDIT_SUMMARY: /app/reports/summary.json
+    volumes:
+      - ./reports:/app/reports:ro
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+    depends_on:
+      - metrics
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro

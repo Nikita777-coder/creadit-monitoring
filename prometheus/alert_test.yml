@@ -1,0 +1,50 @@
+rule_files:
+  - alert_rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: healthy F1 does not fire
+    interval: 1m
+    input_series:
+      - series: 'credit_model_f1{dataset="current"}'
+        values: '0.90+0x6'
+      - series: 'credit_model_f1{dataset="reference"}'
+        values: '0.91+0x6'
+      - series: 'credit_model_f1_drop'
+        values: '0.01+0x6'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: CreditModelF1Low
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: CreditModelF1Drop
+        exp_alerts: []
+
+  - name: low F1 and a drop both fire
+    interval: 1m
+    input_series:
+      - series: 'credit_model_f1{dataset="current"}'
+        values: '0.50+0x6'
+      - series: 'credit_model_f1{dataset="reference"}'
+        values: '0.80+0x6'
+      - series: 'credit_model_f1_drop'
+        values: '0.30+0x6'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: CreditModelF1Low
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              dataset: current
+            exp_annotations:
+              summary: "Macro F1 кредитной модели ниже SLA 0.60"
+              description: "Текущий macro F1 = 0.5. Порог SLA = 0.60. Проверьте дрифт данных и качество модели."
+      - eval_time: 2m
+        alertname: CreditModelF1Drop
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Macro F1 упал больше чем на 0.05 относительно референса"
+              description: "Падение macro F1 (reference - current) = 0.3."

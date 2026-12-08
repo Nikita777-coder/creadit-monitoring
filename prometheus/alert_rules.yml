@@ -1,0 +1,20 @@
+groups:
+  - name: credit_model
+    rules:
+      - alert: CreditModelF1Low
+        expr: credit_model_f1{dataset="current"} < 0.60
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Macro F1 кредитной модели ниже SLA 0.60"
+          description: "Текущий macro F1 = {{ $value }}. Порог SLA = 0.60. Проверьте дрифт данных и качество модели."
+
+      - alert: CreditModelF1Drop
+        expr: credit_model_f1_drop > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Macro F1 упал больше чем на 0.05 относительно референса"
+          description: "Падение macro F1 (reference - current) = {{ $value }}."
